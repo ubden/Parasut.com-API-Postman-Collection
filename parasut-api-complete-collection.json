@@ -205,7 +205,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{base_url}}/v4/{{company_id}}/sales_offers?filter[status]=&sort=-issue_date&page[number]=1&page[size]=20",
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_offers?sort=-issue_date&page[number]=1&page[size]=20",
 									"host": [
 										"{{base_url}}"
 									],
@@ -215,11 +215,12 @@
 										"sales_offers"
 									],
 									"query": [
-										{
-											"key": "filter[status]",
-											"value": "",
-											"description": "Duruma göre filtrele"
-										},
+																		{
+									"key": "filter[status]",
+									"value": "",
+									"description": "Duruma göre filtrele",
+									"disabled": true
+								},
 										{
 											"key": "sort",
 											"value": "-issue_date",
@@ -376,7 +377,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{base_url}}/v4/{{company_id}}/sales_invoices?filter[issue_date_gte]=&filter[issue_date_lte]=&filter[contact_id]=&filter[invoice_series]=&filter[item_type]=&filter[print_status]=&filter[payment_status]=&sort=-issue_date&page[number]=1&page[size]=20&include=contact,details,details.product",
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_invoices?sort=-issue_date&page[number]=1&page[size]=20",
 									"host": [
 										"{{base_url}}"
 									],
@@ -389,37 +390,44 @@
 										{
 											"key": "filter[issue_date_gte]",
 											"value": "",
-											"description": "Başlangıç tarihi"
+											"description": "Başlangıç tarihi",
+											"disabled": true
 										},
 										{
 											"key": "filter[issue_date_lte]",
 											"value": "",
-											"description": "Bitiş tarihi"
+											"description": "Bitiş tarihi",
+											"disabled": true
 										},
 										{
 											"key": "filter[contact_id]",
 											"value": "",
-											"description": "Müşteri ID"
+											"description": "Müşteri ID",
+											"disabled": true
 										},
 										{
 											"key": "filter[invoice_series]",
 											"value": "",
-											"description": "Fatura serisi"
+											"description": "Fatura serisi",
+											"disabled": true
 										},
 										{
 											"key": "filter[item_type]",
 											"value": "",
-											"description": "Tip: invoice, refund, estimate"
+											"description": "Tip: invoice, refund, estimate",
+											"disabled": true
 										},
 										{
 											"key": "filter[print_status]",
 											"value": "",
-											"description": "Yazdırma durumu"
+											"description": "Yazdırma durumu",
+											"disabled": true
 										},
 										{
 											"key": "filter[payment_status]",
 											"value": "",
-											"description": "Ödeme durumu"
+											"description": "Ödeme durumu",
+											"disabled": true
 										},
 										{
 											"key": "sort",
@@ -634,7 +642,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{base_url}}/v4/{{company_id}}/purchase_bills?filter[issue_date_gte]=&filter[issue_date_lte]=&filter[contact_id]=&filter[invoice_series]=&filter[item_type]=&sort=-issue_date&page[number]=1&page[size]=20&include=contact,details,details.product",
+									"raw": "{{base_url}}/v4/{{company_id}}/purchase_bills?sort=-issue_date&page[number]=1&page[size]=20",
 									"host": [
 										"{{base_url}}"
 									],
@@ -647,27 +655,32 @@
 										{
 											"key": "filter[issue_date_gte]",
 											"value": "",
-											"description": "Başlangıç tarihi"
+											"description": "Başlangıç tarihi",
+											"disabled": true
 										},
 										{
 											"key": "filter[issue_date_lte]",
 											"value": "",
-											"description": "Bitiş tarihi"
+											"description": "Bitiş tarihi",
+											"disabled": true
 										},
 										{
 											"key": "filter[contact_id]",
 											"value": "",
-											"description": "Tedarikçi ID"
+											"description": "Tedarikçi ID",
+											"disabled": true
 										},
 										{
 											"key": "filter[invoice_series]",
 											"value": "",
-											"description": "Fatura serisi"
+											"description": "Fatura serisi",
+											"disabled": true
 										},
 										{
 											"key": "filter[item_type]",
 											"value": "",
-											"description": "Tip: bill, refund"
+											"description": "Tip: bill, refund",
+											"disabled": true
 										},
 										{
 											"key": "sort",
@@ -840,7 +853,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{base_url}}/v4/{{company_id}}/e_invoices?filter[vkn_tckn]=&filter[start_date]=&filter[end_date]=&sort=-issue_date&page[number]=1&page[size]=20",
+									"raw": "{{base_url}}/v4/{{company_id}}/e_invoices?sort=-issue_date&page[number]=1&page[size]=20",
 									"host": [
 										"{{base_url}}"
 									],
@@ -853,17 +866,20 @@
 										{
 											"key": "filter[vkn_tckn]",
 											"value": "",
-											"description": "VKN/TCKN"
+											"description": "VKN/TCKN",
+											"disabled": true
 										},
 										{
 											"key": "filter[start_date]",
 											"value": "",
-											"description": "Başlangıç tarihi"
+											"description": "Başlangıç tarihi",
+											"disabled": true
 										},
 										{
 											"key": "filter[end_date]",
 											"value": "",
-											"description": "Bitiş tarihi"
+											"description": "Bitiş tarihi",
+											"disabled": true
 										},
 										{
 											"key": "sort",
@@ -936,12 +952,31 @@
 					"name": "📥 E-Invoice Inboxes",
 					"item": [
 						{
-							"name": "Get E-Invoice Inboxes",
+							"name": "Get All E-Invoice Inboxes",
 							"request": {
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{base_url}}/v4/{{company_id}}/e_invoice_inboxes?filter[start_date]=&filter[end_date]=&sort=-issue_date&page[number]=1&page[size]=20",
+									"raw": "{{base_url}}/v4/{{company_id}}/e_invoice_inboxes",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"e_invoice_inboxes"
+									]
+								},
+								"description": "Tüm gelen E-Fatura listesini getirir (filtresiz)"
+							}
+						},
+						{
+							"name": "Get E-Invoice Inboxes (Filtered)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/e_invoice_inboxes?sort=-issue_date&page[number]=1&page[size]=20",
 									"host": [
 										"{{base_url}}"
 									],
@@ -954,12 +989,14 @@
 										{
 											"key": "filter[start_date]",
 											"value": "",
-											"description": "Başlangıç tarihi"
+											"description": "Başlangıç tarihi",
+											"disabled": true
 										},
 										{
 											"key": "filter[end_date]",
 											"value": "",
-											"description": "Bitiş tarihi"
+											"description": "Bitiş tarihi",
+											"disabled": true
 										},
 										{
 											"key": "sort",
@@ -1015,7 +1052,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{base_url}}/v4/{{company_id}}/accounts?filter[account_type]=&sort=name&page[number]=1&page[size]=50",
+									"raw": "{{base_url}}/v4/{{company_id}}/accounts?sort=name&page[number]=1&page[size]=50",
 									"host": [
 										"{{base_url}}"
 									],
@@ -1028,7 +1065,8 @@
 										{
 											"key": "filter[account_type]",
 											"value": "",
-											"description": "Hesap tipi: bank, cash"
+											"description": "Hesap tipi: bank, cash",
+											"disabled": true
 										},
 										{
 											"key": "sort",
@@ -1205,7 +1243,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{base_url}}/v4/{{company_id}}/transactions?filter[account_id]=&filter[date_gte]=&filter[date_lte]=&sort=-date&page[number]=1&page[size]=20",
+									"raw": "{{base_url}}/v4/{{company_id}}/transactions?sort=-date&page[number]=1&page[size]=20",
 									"host": [
 										"{{base_url}}"
 									],
@@ -1361,7 +1399,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{base_url}}/v4/{{company_id}}/products?filter[name]=&filter[code]=&filter[barcode]=&sort=name&page[number]=1&page[size]=20",
+									"raw": "{{base_url}}/v4/{{company_id}}/products?sort=name&page[number]=1&page[size]=20",
 									"host": [
 										"{{base_url}}"
 									],
@@ -1374,17 +1412,20 @@
 										{
 											"key": "filter[name]",
 											"value": "",
-											"description": "Ürün adı"
+											"description": "Ürün adı",
+											"disabled": true
 										},
 										{
 											"key": "filter[code]",
 											"value": "",
-											"description": "Ürün kodu"
+											"description": "Ürün kodu",
+											"disabled": true
 										},
 										{
 											"key": "filter[barcode]",
 											"value": "",
-											"description": "Barkod"
+											"description": "Barkod",
+											"disabled": true
 										},
 										{
 											"key": "sort",
@@ -1646,7 +1687,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{base_url}}/v4/{{company_id}}/stock_movements?filter[product_id]=&filter[warehouse_id]=&filter[date_gte]=&filter[date_lte]=&sort=-date&page[number]=1&page[size]=20&include=product,warehouse",
+									"raw": "{{base_url}}/v4/{{company_id}}/stock_movements?sort=-date&page[number]=1&page[size]=20",
 									"host": [
 										"{{base_url}}"
 									],
@@ -1811,7 +1852,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{base_url}}/v4/{{company_id}}/inventory_levels?filter[product_id]=&filter[warehouse_id]=&sort=product_name&page[number]=1&page[size]=50&include=product,warehouse",
+									"raw": "{{base_url}}/v4/{{company_id}}/inventory_levels?sort=product_name&page[number]=1&page[size]=50",
 									"host": [
 										"{{base_url}}"
 									],
@@ -1889,7 +1930,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{base_url}}/v4/{{company_id}}/shipment_documents?filter[shipment_date_gte]=&filter[shipment_date_lte]=&filter[contact_id]=&sort=-shipment_date&page[number]=1&page[size]=20&include=contact,details,details.product",
+									"raw": "{{base_url}}/v4/{{company_id}}/shipment_documents?sort=-shipment_date&page[number]=1&page[size]=20",
 									"host": [
 										"{{base_url}}"
 									],
@@ -2047,12 +2088,125 @@
 			"name": "👥 Contacts",
 			"item": [
 				{
-					"name": "Get Contacts",
+					"name": "Get All Contacts",
 					"request": {
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{base_url}}/v4/{{company_id}}/contacts?filter[name]=&filter[email]=&filter[tax_number]=&filter[tax_office]=&filter[city]=&filter[account_type]=&sort=-balance&page[number]=1&page[size]=20&include=category,contact_portal,contact_people",
+							"raw": "{{base_url}}/v4/{{company_id}}/contacts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"{{company_id}}",
+								"contacts"
+							]
+						},
+						"description": "Tüm müşteri/tedarikçi listesini getirir (filtresiz)"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.length > 0) {",
+									"        pm.collectionVariables.set('contact_id', response.data[0].id);",
+									"        console.log('✅ Contact ID:', response.data[0].id);",
+									"        console.log('📊 Toplam Contact:', response.data.length);",
+									"    }",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Get Customers Only",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v4/{{company_id}}/contacts?filter[account_type]=customer&sort=-balance&page[number]=1&page[size]=20",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"{{company_id}}",
+								"contacts"
+							],
+							"query": [
+								{
+									"key": "filter[account_type]",
+									"value": "customer",
+									"description": "Sadece müşteriler"
+								},
+								{
+									"key": "sort",
+									"value": "-balance"
+								},
+								{
+									"key": "page[number]",
+									"value": "1"
+								},
+								{
+									"key": "page[size]",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Sadece müşteri listesini getirir"
+					}
+				},
+				{
+					"name": "Get Suppliers Only",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v4/{{company_id}}/contacts?filter[account_type]=supplier&sort=-balance&page[number]=1&page[size]=20",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"{{company_id}}",
+								"contacts"
+							],
+							"query": [
+								{
+									"key": "filter[account_type]",
+									"value": "supplier",
+									"description": "Sadece tedarikçiler"
+								},
+								{
+									"key": "sort",
+									"value": "-balance"
+								},
+								{
+									"key": "page[number]",
+									"value": "1"
+								},
+								{
+									"key": "page[size]",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Sadece tedarikçi listesini getirir"
+					}
+				},
+				{
+					"name": "Get Contacts (Filtered)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v4/{{company_id}}/contacts?sort=-balance&page[number]=1&page[size]=20",
 							"host": [
 								"{{base_url}}"
 							],
@@ -2065,32 +2219,38 @@
 								{
 									"key": "filter[name]",
 									"value": "",
-									"description": "İsme göre filtrele"
+									"description": "İsme göre filtrele",
+									"disabled": true
 								},
 								{
 									"key": "filter[email]",
 									"value": "",
-									"description": "E-posta göre filtrele"
+									"description": "E-posta göre filtrele",
+									"disabled": true
 								},
 								{
 									"key": "filter[tax_number]",
 									"value": "",
-									"description": "Vergi numarası"
+									"description": "Vergi numarası",
+									"disabled": true
 								},
 								{
 									"key": "filter[tax_office]",
 									"value": "",
-									"description": "Vergi dairesi"
+									"description": "Vergi dairesi",
+									"disabled": true
 								},
 								{
 									"key": "filter[city]",
 									"value": "",
-									"description": "Şehir"
+									"description": "Şehir",
+									"disabled": true
 								},
 								{
 									"key": "filter[account_type]",
 									"value": "",
-									"description": "customer, supplier"
+									"description": "customer, supplier",
+									"disabled": true
 								},
 								{
 									"key": "sort",
@@ -2106,7 +2266,8 @@
 								},
 								{
 									"key": "include",
-									"value": "category,contact_portal,contact_people"
+									"value": "category,contact_portal,contact_people",
+									"disabled": true
 								}
 							]
 						},
