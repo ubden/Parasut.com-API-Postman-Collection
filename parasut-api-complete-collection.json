@@ -1,0 +1,2322 @@
+{
+	"info": {
+		"_postman_id": "parasut-api-complete-collection",
+		"name": "Paraşüt API v4 - Kapsamlı Collection",
+		"description": "Parasut API v4 için tam kapsamlı Postman koleksiyonu - Tüm kategoriler ve CRUD operasyonları",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "🔐 Authentication",
+			"item": [
+				{
+					"name": "Client Credentials Token",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"grant_type\": \"client_credentials\",\n  \"client_id\": \"{{client_id}}\",\n  \"client_secret\": \"{{client_secret}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/oauth/token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"oauth",
+								"token"
+							]
+						},
+						"description": "Client Credentials ile Access Token alma"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.access_token) {",
+									"        pm.collectionVariables.set('access_token', response.access_token);",
+									"        console.log('✅ Access Token alındı:', response.access_token.substring(0, 20) + '...');",
+									"        console.log('⏰ Expires In:', response.expires_in, 'saniye');",
+									"    }",
+									"} else {",
+									"    console.log('❌ Hata:', pm.response.code, pm.response.status);",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Password Grant Token",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"grant_type\": \"password\",\n  \"client_id\": \"{{client_id}}\",\n  \"client_secret\": \"{{client_secret}}\",\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\",\n  \"redirect_uri\": \"urn:ietf:wg:oauth:2.0:oob\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/oauth/token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"oauth",
+								"token"
+							]
+						},
+						"description": "Kullanıcı adı/şifre ile Access Token alma"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.access_token) {",
+									"        pm.collectionVariables.set('access_token', response.access_token);",
+									"        if (response.refresh_token) {",
+									"            pm.collectionVariables.set('refresh_token', response.refresh_token);",
+									"        }",
+									"        console.log('✅ Access Token alındı');",
+									"    }",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Refresh Token",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"grant_type\": \"refresh_token\",\n  \"client_id\": \"{{client_id}}\",\n  \"client_secret\": \"{{client_secret}}\",\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/oauth/token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"oauth",
+								"token"
+							]
+						},
+						"description": "Refresh Token ile yeni Access Token alma"
+					}
+				}
+			],
+			"description": "Kimlik doğrulama işlemleri"
+		},
+		{
+			"name": "🏢 Companies",
+			"item": [
+				{
+					"name": "Get Companies",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v4/companies",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"companies"
+							]
+						},
+						"description": "Şirket listesini getirir"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.length > 0) {",
+									"        pm.collectionVariables.set('company_id', response.data[0].id);",
+									"        console.log('✅ Company ID:', response.data[0].id);",
+									"    }",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Show Company",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v4/companies/{{company_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"companies",
+								"{{company_id}}"
+							]
+						},
+						"description": "Belirli bir şirketi ID ile getirir"
+					}
+				}
+			],
+			"description": "Şirket işlemleri"
+		},
+		{
+			"name": "💰 Satışlar (Sales)",
+			"item": [
+				{
+					"name": "📄 Sales Offers",
+					"item": [
+						{
+							"name": "Get Sales Offers",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_offers?filter[status]=&sort=-issue_date&page[number]=1&page[size]=20",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_offers"
+									],
+									"query": [
+										{
+											"key": "filter[status]",
+											"value": "",
+											"description": "Duruma göre filtrele"
+										},
+										{
+											"key": "sort",
+											"value": "-issue_date",
+											"description": "Tarihe göre sırala"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Teklif listesini getirir"
+							}
+						},
+						{
+							"name": "Show Sales Offer",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_offers/{{sales_offer_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_offers",
+										"{{sales_offer_id}}"
+									]
+								},
+								"description": "Belirli bir teklifi getirir"
+							}
+						},
+						{
+							"name": "Create Sales Offer",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"sales_offers\",\n    \"attributes\": {\n      \"description\": \"Web sitesi geliştirme teklifi\",\n      \"issue_date\": \"{{current_date}}\",\n      \"due_date\": \"{{due_date}}\",\n      \"currency\": \"TRY\",\n      \"exchange_rate\": 1\n    },\n    \"relationships\": {\n      \"contact\": {\n        \"data\": {\n          \"id\": \"{{contact_id}}\",\n          \"type\": \"contacts\"\n        }\n      },\n      \"details\": {\n        \"data\": [\n          {\n            \"type\": \"sales_offer_details\",\n            \"attributes\": {\n              \"description\": \"Web sitesi tasarımı\",\n              \"quantity\": 1,\n              \"unit_price\": 5000,\n              \"vat_rate\": 18\n            }\n          }\n        ]\n      }\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_offers",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_offers"
+									]
+								},
+								"description": "Yeni teklif oluşturur"
+							}
+						},
+						{
+							"name": "Edit Sales Offer",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"sales_offers\",\n    \"id\": \"{{sales_offer_id}}\",\n    \"attributes\": {\n      \"description\": \"Güncellenmiş teklif açıklaması\",\n      \"due_date\": \"{{new_due_date}}\"\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_offers/{{sales_offer_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_offers",
+										"{{sales_offer_id}}"
+									]
+								},
+								"description": "Teklif bilgilerini günceller"
+							}
+						},
+						{
+							"name": "Delete Sales Offer",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_offers/{{sales_offer_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_offers",
+										"{{sales_offer_id}}"
+									]
+								},
+								"description": "Teklif siler"
+							}
+						},
+						{
+							"name": "Patch - Update Status",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"sales_offers\",\n    \"id\": \"{{sales_offer_id}}\",\n    \"attributes\": {\n      \"status\": \"accepted\"\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_offers/{{sales_offer_id}}/update_status",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_offers",
+										"{{sales_offer_id}}",
+										"update_status"
+									]
+								},
+								"description": "Teklif durumunu günceller"
+							}
+						}
+					]
+				},
+				{
+					"name": "🧾 Sales Invoices",
+					"item": [
+						{
+							"name": "Get Sales Invoices",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_invoices?filter[issue_date_gte]=&filter[issue_date_lte]=&filter[contact_id]=&filter[invoice_series]=&filter[item_type]=&filter[print_status]=&filter[payment_status]=&sort=-issue_date&page[number]=1&page[size]=20&include=contact,details,details.product",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_invoices"
+									],
+									"query": [
+										{
+											"key": "filter[issue_date_gte]",
+											"value": "",
+											"description": "Başlangıç tarihi"
+										},
+										{
+											"key": "filter[issue_date_lte]",
+											"value": "",
+											"description": "Bitiş tarihi"
+										},
+										{
+											"key": "filter[contact_id]",
+											"value": "",
+											"description": "Müşteri ID"
+										},
+										{
+											"key": "filter[invoice_series]",
+											"value": "",
+											"description": "Fatura serisi"
+										},
+										{
+											"key": "filter[item_type]",
+											"value": "",
+											"description": "Tip: invoice, refund, estimate"
+										},
+										{
+											"key": "filter[print_status]",
+											"value": "",
+											"description": "Yazdırma durumu"
+										},
+										{
+											"key": "filter[payment_status]",
+											"value": "",
+											"description": "Ödeme durumu"
+										},
+										{
+											"key": "sort",
+											"value": "-issue_date"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "20"
+										},
+										{
+											"key": "include",
+											"value": "contact,details,details.product"
+										}
+									]
+								},
+								"description": "Satış faturası listesini getirir"
+							}
+						},
+						{
+							"name": "Show Sales Invoice",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_invoices/{{sales_invoice_id}}?include=contact,details,details.product,payments",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_invoices",
+										"{{sales_invoice_id}}"
+									],
+									"query": [
+										{
+											"key": "include",
+											"value": "contact,details,details.product,payments"
+										}
+									]
+								},
+								"description": "Belirli bir satış faturasını getirir"
+							}
+						},
+						{
+							"name": "Create Sales Invoice",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"sales_invoices\",\n    \"attributes\": {\n      \"item_type\": \"invoice\",\n      \"description\": \"Satış faturası\",\n      \"issue_date\": \"{{current_date}}\",\n      \"due_date\": \"{{due_date}}\",\n      \"currency\": \"TRY\",\n      \"exchange_rate\": 1,\n      \"withholding_rate\": 0,\n      \"vat_withholding_rate\": 0,\n      \"invoice_series\": \"A\",\n      \"invoice_id\": 1\n    },\n    \"relationships\": {\n      \"contact\": {\n        \"data\": {\n          \"id\": \"{{contact_id}}\",\n          \"type\": \"contacts\"\n        }\n      },\n      \"details\": {\n        \"data\": [\n          {\n            \"type\": \"sales_invoice_details\",\n            \"attributes\": {\n              \"quantity\": 1,\n              \"unit_price\": 100,\n              \"vat_rate\": 18,\n              \"description\": \"Test ürün\"\n            }\n          }\n        ]\n      }\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_invoices",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_invoices"
+									]
+								},
+								"description": "Yeni satış faturası oluşturur"
+							}
+						},
+						{
+							"name": "Edit Sales Invoice",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"sales_invoices\",\n    \"id\": \"{{sales_invoice_id}}\",\n    \"attributes\": {\n      \"description\": \"Güncellenmiş fatura açıklaması\",\n      \"due_date\": \"{{new_due_date}}\"\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_invoices/{{sales_invoice_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_invoices",
+										"{{sales_invoice_id}}"
+									]
+								},
+								"description": "Satış faturası bilgilerini günceller"
+							}
+						},
+						{
+							"name": "Delete Sales Invoice",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_invoices/{{sales_invoice_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_invoices",
+										"{{sales_invoice_id}}"
+									]
+								},
+								"description": "Satış faturası siler"
+							}
+						},
+						{
+							"name": "Patch - Cancel Invoice",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_invoices/{{sales_invoice_id}}/cancel",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_invoices",
+										"{{sales_invoice_id}}",
+										"cancel"
+									]
+								},
+								"description": "Satış faturasını iptal eder"
+							}
+						},
+						{
+							"name": "Patch - Recover Invoice",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_invoices/{{sales_invoice_id}}/recover",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_invoices",
+										"{{sales_invoice_id}}",
+										"recover"
+									]
+								},
+								"description": "İptal edilen faturayı geri getirir"
+							}
+						},
+						{
+							"name": "Create Payment",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"payments\",\n    \"attributes\": {\n      \"date\": \"{{current_date}}\",\n      \"amount\": 100,\n      \"exchange_rate\": 1,\n      \"notes\": \"Ödeme notu\"\n    },\n    \"relationships\": {\n      \"account\": {\n        \"data\": {\n          \"id\": \"{{account_id}}\",\n          \"type\": \"accounts\"\n        }\n      }\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/sales_invoices/{{sales_invoice_id}}/payments",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"sales_invoices",
+										"{{sales_invoice_id}}",
+										"payments"
+									]
+								},
+								"description": "Faturaya ödeme ekler"
+							}
+						}
+					]
+				}
+			],
+			"description": "Satış işlemleri - Teklifler, Faturalar, Ödemeler"
+		},
+		{
+			"name": "💸 Giderler (Expenses)",
+			"item": [
+				{
+					"name": "💰 Purchase Bills",
+					"item": [
+						{
+							"name": "Get Purchase Bills",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/purchase_bills?filter[issue_date_gte]=&filter[issue_date_lte]=&filter[contact_id]=&filter[invoice_series]=&filter[item_type]=&sort=-issue_date&page[number]=1&page[size]=20&include=contact,details,details.product",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"purchase_bills"
+									],
+									"query": [
+										{
+											"key": "filter[issue_date_gte]",
+											"value": "",
+											"description": "Başlangıç tarihi"
+										},
+										{
+											"key": "filter[issue_date_lte]",
+											"value": "",
+											"description": "Bitiş tarihi"
+										},
+										{
+											"key": "filter[contact_id]",
+											"value": "",
+											"description": "Tedarikçi ID"
+										},
+										{
+											"key": "filter[invoice_series]",
+											"value": "",
+											"description": "Fatura serisi"
+										},
+										{
+											"key": "filter[item_type]",
+											"value": "",
+											"description": "Tip: bill, refund"
+										},
+										{
+											"key": "sort",
+											"value": "-issue_date"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "20"
+										},
+										{
+											"key": "include",
+											"value": "contact,details,details.product"
+										}
+									]
+								},
+								"description": "Alım faturası listesini getirir"
+							}
+						},
+						{
+							"name": "Show Purchase Bill",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/purchase_bills/{{purchase_bill_id}}?include=contact,details,details.product,payments",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"purchase_bills",
+										"{{purchase_bill_id}}"
+									],
+									"query": [
+										{
+											"key": "include",
+											"value": "contact,details,details.product,payments"
+										}
+									]
+								},
+								"description": "Belirli bir alım faturasını getirir"
+							}
+						},
+						{
+							"name": "Create Purchase Bill",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"purchase_bills\",\n    \"attributes\": {\n      \"item_type\": \"bill\",\n      \"description\": \"Alım faturası\",\n      \"issue_date\": \"{{current_date}}\",\n      \"due_date\": \"{{due_date}}\",\n      \"currency\": \"TRY\",\n      \"exchange_rate\": 1,\n      \"withholding_rate\": 0,\n      \"vat_withholding_rate\": 0,\n      \"supplier_invoice_number\": \"SUP001\"\n    },\n    \"relationships\": {\n      \"contact\": {\n        \"data\": {\n          \"id\": \"{{contact_id}}\",\n          \"type\": \"contacts\"\n        }\n      },\n      \"details\": {\n        \"data\": [\n          {\n            \"type\": \"purchase_bill_details\",\n            \"attributes\": {\n              \"quantity\": 1,\n              \"unit_price\": 100,\n              \"vat_rate\": 18,\n              \"description\": \"Test ürün\"\n            }\n          }\n        ]\n      }\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/purchase_bills",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"purchase_bills"
+									]
+								},
+								"description": "Yeni alım faturası oluşturur"
+							}
+						},
+						{
+							"name": "Edit Purchase Bill",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"purchase_bills\",\n    \"id\": \"{{purchase_bill_id}}\",\n    \"attributes\": {\n      \"description\": \"Güncellenmiş alım faturası\",\n      \"due_date\": \"{{new_due_date}}\"\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/purchase_bills/{{purchase_bill_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"purchase_bills",
+										"{{purchase_bill_id}}"
+									]
+								},
+								"description": "Alım faturası bilgilerini günceller"
+							}
+						},
+						{
+							"name": "Delete Purchase Bill",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/purchase_bills/{{purchase_bill_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"purchase_bills",
+										"{{purchase_bill_id}}"
+									]
+								},
+								"description": "Alım faturası siler"
+							}
+						},
+						{
+							"name": "Create Payment",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"payments\",\n    \"attributes\": {\n      \"date\": \"{{current_date}}\",\n      \"amount\": 100,\n      \"exchange_rate\": 1,\n      \"notes\": \"Ödeme notu\"\n    },\n    \"relationships\": {\n      \"account\": {\n        \"data\": {\n          \"id\": \"{{account_id}}\",\n          \"type\": \"accounts\"\n        }\n      }\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/purchase_bills/{{purchase_bill_id}}/payments",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"purchase_bills",
+										"{{purchase_bill_id}}",
+										"payments"
+									]
+								},
+								"description": "Alım faturasına ödeme ekler"
+							}
+						}
+					]
+				}
+			],
+			"description": "Gider işlemleri - Alım faturaları, Giderler"
+		},
+		{
+			"name": "📋 Resmileştirme (E-Documents)",
+			"item": [
+				{
+					"name": "📧 E-Invoices",
+					"item": [
+						{
+							"name": "Get E-Invoices",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/e_invoices?filter[vkn_tckn]=&filter[start_date]=&filter[end_date]=&sort=-issue_date&page[number]=1&page[size]=20",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"e_invoices"
+									],
+									"query": [
+										{
+											"key": "filter[vkn_tckn]",
+											"value": "",
+											"description": "VKN/TCKN"
+										},
+										{
+											"key": "filter[start_date]",
+											"value": "",
+											"description": "Başlangıç tarihi"
+										},
+										{
+											"key": "filter[end_date]",
+											"value": "",
+											"description": "Bitiş tarihi"
+										},
+										{
+											"key": "sort",
+											"value": "-issue_date"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "20"
+										}
+									]
+								},
+								"description": "E-Fatura listesini getirir"
+							}
+						},
+						{
+							"name": "Show E-Invoice",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/e_invoices/{{e_invoice_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"e_invoices",
+										"{{e_invoice_id}}"
+									]
+								},
+								"description": "Belirli bir E-Faturayı getirir"
+							}
+						},
+						{
+							"name": "Create E-Invoice",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"e_invoices\",\n    \"attributes\": {\n      \"vkn_tckn\": \"1234567890\",\n      \"invoice_uuid\": \"{{$guid}}\",\n      \"note\": \"E-Fatura notu\",\n      \"scenario\": \"basic\"\n    },\n    \"relationships\": {\n      \"sales_invoice\": {\n        \"data\": {\n          \"id\": \"{{sales_invoice_id}}\",\n          \"type\": \"sales_invoices\"\n        }\n      }\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/e_invoices",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"e_invoices"
+									]
+								},
+								"description": "Yeni E-Fatura oluşturur"
+							}
+						}
+					]
+				},
+				{
+					"name": "📥 E-Invoice Inboxes",
+					"item": [
+						{
+							"name": "Get E-Invoice Inboxes",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/e_invoice_inboxes?filter[start_date]=&filter[end_date]=&sort=-issue_date&page[number]=1&page[size]=20",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"e_invoice_inboxes"
+									],
+									"query": [
+										{
+											"key": "filter[start_date]",
+											"value": "",
+											"description": "Başlangıç tarihi"
+										},
+										{
+											"key": "filter[end_date]",
+											"value": "",
+											"description": "Bitiş tarihi"
+										},
+										{
+											"key": "sort",
+											"value": "-issue_date"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Gelen E-Fatura listesini getirir"
+							}
+						},
+						{
+							"name": "Show E-Invoice Inbox",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/e_invoice_inboxes/{{e_invoice_inbox_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"e_invoice_inboxes",
+										"{{e_invoice_inbox_id}}"
+									]
+								},
+								"description": "Belirli bir gelen E-Faturayı getirir"
+							}
+						}
+					]
+				}
+			],
+			"description": "E-Belge işlemleri - E-Fatura, E-Arşiv"
+		},
+		{
+			"name": "💳 Nakit (Cash & Banking)",
+			"item": [
+				{
+					"name": "🏦 Accounts",
+					"item": [
+						{
+							"name": "Get All Accounts",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/accounts?filter[account_type]=&sort=name&page[number]=1&page[size]=50",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"accounts"
+									],
+									"query": [
+										{
+											"key": "filter[account_type]",
+											"value": "",
+											"description": "Hesap tipi: bank, cash"
+										},
+										{
+											"key": "sort",
+											"value": "name"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "50"
+										}
+									]
+								},
+								"description": "Tüm hesapları getirir"
+							}
+						},
+						{
+							"name": "Get Bank Accounts",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/accounts?filter[account_type]=bank",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"accounts"
+									],
+									"query": [
+										{
+											"key": "filter[account_type]",
+											"value": "bank"
+										}
+									]
+								},
+								"description": "Banka hesaplarını getirir"
+							}
+						},
+						{
+							"name": "Get Cash Accounts",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/accounts?filter[account_type]=cash",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"accounts"
+									],
+									"query": [
+										{
+											"key": "filter[account_type]",
+											"value": "cash"
+										}
+									]
+								},
+								"description": "Kasa hesaplarını getirir"
+							}
+						},
+						{
+							"name": "Show Account",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/accounts/{{account_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"accounts",
+										"{{account_id}}"
+									]
+								},
+								"description": "Belirli bir hesabı getirir"
+							}
+						},
+						{
+							"name": "Create Account",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"accounts\",\n    \"attributes\": {\n      \"name\": \"Test Banka Hesabı\",\n      \"account_type\": \"bank\",\n      \"currency\": \"TRY\",\n      \"bank_name\": \"Test Bankası\",\n      \"bank_branch\": \"Merkez\",\n      \"account_no\": \"123456789\",\n      \"iban\": \"TR123456789012345678901234\"\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/accounts",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"accounts"
+									]
+								},
+								"description": "Yeni hesap oluşturur"
+							}
+						},
+						{
+							"name": "Edit Account",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"accounts\",\n    \"id\": \"{{account_id}}\",\n    \"attributes\": {\n      \"name\": \"Güncellenmiş Hesap Adı\",\n      \"bank_branch\": \"Yeni Şube\"\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/accounts/{{account_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"accounts",
+										"{{account_id}}"
+									]
+								},
+								"description": "Hesap bilgilerini günceller"
+							}
+						},
+						{
+							"name": "Delete Account",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/accounts/{{account_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"accounts",
+										"{{account_id}}"
+									]
+								},
+								"description": "Hesap siler"
+							}
+						}
+					]
+				},
+				{
+					"name": "💸 Transactions",
+					"item": [
+						{
+							"name": "Get Transactions",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/transactions?filter[account_id]=&filter[date_gte]=&filter[date_lte]=&sort=-date&page[number]=1&page[size]=20",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"transactions"
+									],
+									"query": [
+										{
+											"key": "filter[account_id]",
+											"value": "",
+											"description": "Hesap ID"
+										},
+										{
+											"key": "filter[date_gte]",
+											"value": "",
+											"description": "Başlangıç tarihi"
+										},
+										{
+											"key": "filter[date_lte]",
+											"value": "",
+											"description": "Bitiş tarihi"
+										},
+										{
+											"key": "sort",
+											"value": "-date"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "20"
+										}
+									]
+								},
+								"description": "İşlem listesini getirir"
+							}
+						},
+						{
+							"name": "Show Transaction",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/transactions/{{transaction_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"transactions",
+										"{{transaction_id}}"
+									]
+								},
+								"description": "Belirli bir işlemi getirir"
+							}
+						},
+						{
+							"name": "Create Transaction",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"transactions\",\n    \"attributes\": {\n      \"description\": \"Test işlemi\",\n      \"date\": \"{{current_date}}\",\n      \"amount\": 1000,\n      \"debit_credit\": \"debit\",\n      \"currency\": \"TRY\",\n      \"exchange_rate\": 1\n    },\n    \"relationships\": {\n      \"account\": {\n        \"data\": {\n          \"id\": \"{{account_id}}\",\n          \"type\": \"accounts\"\n        }\n      }\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/transactions",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"transactions"
+									]
+								},
+								"description": "Yeni işlem oluşturur"
+							}
+						},
+						{
+							"name": "Edit Transaction",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"transactions\",\n    \"id\": \"{{transaction_id}}\",\n    \"attributes\": {\n      \"description\": \"Güncellenmiş işlem açıklaması\",\n      \"amount\": 1500\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/transactions/{{transaction_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"transactions",
+										"{{transaction_id}}"
+									]
+								},
+								"description": "İşlem bilgilerini günceller"
+							}
+						},
+						{
+							"name": "Delete Transaction",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/transactions/{{transaction_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"transactions",
+										"{{transaction_id}}"
+									]
+								},
+								"description": "İşlem siler"
+							}
+						}
+					]
+				}
+			],
+			"description": "Nakit ve banka işlemleri"
+		},
+		{
+			"name": "📦 Stok (Inventory)",
+			"item": [
+				{
+					"name": "🏷️ Products",
+					"item": [
+						{
+							"name": "Get Products",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/products?filter[name]=&filter[code]=&filter[barcode]=&sort=name&page[number]=1&page[size]=20",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"products"
+									],
+									"query": [
+										{
+											"key": "filter[name]",
+											"value": "",
+											"description": "Ürün adı"
+										},
+										{
+											"key": "filter[code]",
+											"value": "",
+											"description": "Ürün kodu"
+										},
+										{
+											"key": "filter[barcode]",
+											"value": "",
+											"description": "Barkod"
+										},
+										{
+											"key": "sort",
+											"value": "name"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Ürün listesini getirir"
+							}
+						},
+						{
+							"name": "Show Product",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/products/{{product_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"products",
+										"{{product_id}}"
+									]
+								},
+								"description": "Belirli bir ürünü getirir"
+							}
+						},
+						{
+							"name": "Create Product",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"products\",\n    \"attributes\": {\n      \"name\": \"Test Ürün\",\n      \"code\": \"TEST001\",\n      \"barcode\": \"1234567890123\",\n      \"unit\": \"adet\",\n      \"vat_rate\": 18,\n      \"sale_price\": 100,\n      \"purchase_price\": 80,\n      \"sale_currency\": \"TRY\",\n      \"purchase_currency\": \"TRY\",\n      \"inventory_tracking\": true,\n      \"initial_stock_count\": 10\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/products",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"products"
+									]
+								},
+								"description": "Yeni ürün oluşturur"
+							}
+						},
+						{
+							"name": "Edit Product",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"products\",\n    \"id\": \"{{product_id}}\",\n    \"attributes\": {\n      \"name\": \"Güncellenmiş Ürün Adı\",\n      \"sale_price\": 120\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/products/{{product_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"products",
+										"{{product_id}}"
+									]
+								},
+								"description": "Ürün bilgilerini günceller"
+							}
+						},
+						{
+							"name": "Delete Product",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/products/{{product_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"products",
+										"{{product_id}}"
+									]
+								},
+								"description": "Ürün siler"
+							}
+						}
+					]
+				},
+				{
+					"name": "🏭 Warehouses",
+					"item": [
+						{
+							"name": "Get Warehouses",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/warehouses?sort=name&page[number]=1&page[size]=20",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"warehouses"
+									],
+									"query": [
+										{
+											"key": "sort",
+											"value": "name"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "20"
+										}
+									]
+								},
+								"description": "Depo listesini getirir"
+							}
+						},
+						{
+							"name": "Show Warehouse",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/warehouses/{{warehouse_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"warehouses",
+										"{{warehouse_id}}"
+									]
+								},
+								"description": "Belirli bir depoyu getirir"
+							}
+						},
+						{
+							"name": "Create Warehouse",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"warehouses\",\n    \"attributes\": {\n      \"name\": \"Ana Depo\",\n      \"address\": \"İstanbul, Türkiye\",\n      \"city\": \"İstanbul\",\n      \"district\": \"Kadıköy\",\n      \"is_default\": true\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/warehouses",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"warehouses"
+									]
+								},
+								"description": "Yeni depo oluşturur"
+							}
+						},
+						{
+							"name": "Edit Warehouse",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"warehouses\",\n    \"id\": \"{{warehouse_id}}\",\n    \"attributes\": {\n      \"name\": \"Güncellenmiş Depo Adı\",\n      \"address\": \"Yeni Adres\"\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/warehouses/{{warehouse_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"warehouses",
+										"{{warehouse_id}}"
+									]
+								},
+								"description": "Depo bilgilerini günceller"
+							}
+						},
+						{
+							"name": "Delete Warehouse",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/warehouses/{{warehouse_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"warehouses",
+										"{{warehouse_id}}"
+									]
+								},
+								"description": "Depo siler"
+							}
+						}
+					]
+				},
+				{
+					"name": "📊 Stock Movements",
+					"item": [
+						{
+							"name": "Get Stock Movements",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/stock_movements?filter[product_id]=&filter[warehouse_id]=&filter[date_gte]=&filter[date_lte]=&sort=-date&page[number]=1&page[size]=20&include=product,warehouse",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"stock_movements"
+									],
+									"query": [
+										{
+											"key": "filter[product_id]",
+											"value": "",
+											"description": "Ürün ID"
+										},
+										{
+											"key": "filter[warehouse_id]",
+											"value": "",
+											"description": "Depo ID"
+										},
+										{
+											"key": "filter[date_gte]",
+											"value": "",
+											"description": "Başlangıç tarihi"
+										},
+										{
+											"key": "filter[date_lte]",
+											"value": "",
+											"description": "Bitiş tarihi"
+										},
+										{
+											"key": "sort",
+											"value": "-date"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "20"
+										},
+										{
+											"key": "include",
+											"value": "product,warehouse"
+										}
+									]
+								},
+								"description": "Stok hareket listesini getirir"
+							}
+						},
+						{
+							"name": "Show Stock Movement",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/stock_movements/{{stock_movement_id}}?include=product,warehouse",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"stock_movements",
+										"{{stock_movement_id}}"
+									],
+									"query": [
+										{
+											"key": "include",
+											"value": "product,warehouse"
+										}
+									]
+								},
+								"description": "Belirli bir stok hareketini getirir"
+							}
+						},
+						{
+							"name": "Create Stock Movement",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"stock_movements\",\n    \"attributes\": {\n      \"date\": \"{{current_date}}\",\n      \"movement_type\": \"in\",\n      \"quantity\": 10,\n      \"unit_price\": 50,\n      \"description\": \"Stok girişi\"\n    },\n    \"relationships\": {\n      \"product\": {\n        \"data\": {\n          \"id\": \"{{product_id}}\",\n          \"type\": \"products\"\n        }\n      },\n      \"warehouse\": {\n        \"data\": {\n          \"id\": \"{{warehouse_id}}\",\n          \"type\": \"warehouses\"\n        }\n      }\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/stock_movements",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"stock_movements"
+									]
+								},
+								"description": "Yeni stok hareketi oluşturur"
+							}
+						},
+						{
+							"name": "Edit Stock Movement",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"stock_movements\",\n    \"id\": \"{{stock_movement_id}}\",\n    \"attributes\": {\n      \"quantity\": 15,\n      \"description\": \"Güncellenmiş stok hareketi\"\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/stock_movements/{{stock_movement_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"stock_movements",
+										"{{stock_movement_id}}"
+									]
+								},
+								"description": "Stok hareketi bilgilerini günceller"
+							}
+						},
+						{
+							"name": "Delete Stock Movement",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/stock_movements/{{stock_movement_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"stock_movements",
+										"{{stock_movement_id}}"
+									]
+								},
+								"description": "Stok hareketi siler"
+							}
+						}
+					]
+				},
+				{
+					"name": "📈 Inventory Levels",
+					"item": [
+						{
+							"name": "Get Inventory Levels",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/inventory_levels?filter[product_id]=&filter[warehouse_id]=&sort=product_name&page[number]=1&page[size]=50&include=product,warehouse",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"inventory_levels"
+									],
+									"query": [
+										{
+											"key": "filter[product_id]",
+											"value": "",
+											"description": "Ürün ID"
+										},
+										{
+											"key": "filter[warehouse_id]",
+											"value": "",
+											"description": "Depo ID"
+										},
+										{
+											"key": "sort",
+											"value": "product_name"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "50"
+										},
+										{
+											"key": "include",
+											"value": "product,warehouse"
+										}
+									]
+								},
+								"description": "Stok seviye listesini getirir"
+							}
+						},
+						{
+							"name": "Show Inventory Level",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/inventory_levels/{{inventory_level_id}}?include=product,warehouse",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"inventory_levels",
+										"{{inventory_level_id}}"
+									],
+									"query": [
+										{
+											"key": "include",
+											"value": "product,warehouse"
+										}
+									]
+								},
+								"description": "Belirli bir stok seviyesini getirir"
+							}
+						}
+					]
+				},
+				{
+					"name": "📋 Shipment Documents",
+					"item": [
+						{
+							"name": "Get Shipment Documents",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/shipment_documents?filter[shipment_date_gte]=&filter[shipment_date_lte]=&filter[contact_id]=&sort=-shipment_date&page[number]=1&page[size]=20&include=contact,details,details.product",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"shipment_documents"
+									],
+									"query": [
+										{
+											"key": "filter[shipment_date_gte]",
+											"value": "",
+											"description": "Başlangıç tarihi"
+										},
+										{
+											"key": "filter[shipment_date_lte]",
+											"value": "",
+											"description": "Bitiş tarihi"
+										},
+										{
+											"key": "filter[contact_id]",
+											"value": "",
+											"description": "Müşteri/Tedarikçi ID"
+										},
+										{
+											"key": "sort",
+											"value": "-shipment_date"
+										},
+										{
+											"key": "page[number]",
+											"value": "1"
+										},
+										{
+											"key": "page[size]",
+											"value": "20"
+										},
+										{
+											"key": "include",
+											"value": "contact,details,details.product"
+										}
+									]
+								},
+								"description": "İrsaliye listesini getirir"
+							}
+						},
+						{
+							"name": "Show Shipment Document",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/shipment_documents/{{shipment_document_id}}?include=contact,details,details.product",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"shipment_documents",
+										"{{shipment_document_id}}"
+									],
+									"query": [
+										{
+											"key": "include",
+											"value": "contact,details,details.product"
+										}
+									]
+								},
+								"description": "Belirli bir irsaliyeyi getirir"
+							}
+						},
+						{
+							"name": "Create Shipment Document",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"shipment_documents\",\n    \"attributes\": {\n      \"shipment_date\": \"{{current_date}}\",\n      \"shipment_type\": \"outgoing\",\n      \"description\": \"Sevkiyat belgesi\",\n      \"address\": \"Teslimat adresi\",\n      \"city\": \"İstanbul\",\n      \"district\": \"Kadıköy\"\n    },\n    \"relationships\": {\n      \"contact\": {\n        \"data\": {\n          \"id\": \"{{contact_id}}\",\n          \"type\": \"contacts\"\n        }\n      },\n      \"details\": {\n        \"data\": [\n          {\n            \"type\": \"shipment_document_details\",\n            \"attributes\": {\n              \"quantity\": 5,\n              \"unit_price\": 100,\n              \"description\": \"Sevk edilen ürün\"\n            },\n            \"relationships\": {\n              \"product\": {\n                \"data\": {\n                  \"id\": \"{{product_id}}\",\n                  \"type\": \"products\"\n                }\n              }\n            }\n          }\n        ]\n      }\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/shipment_documents",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"shipment_documents"
+									]
+								},
+								"description": "Yeni sevkiyat belgesi oluşturur"
+							}
+						},
+						{
+							"name": "Edit Shipment Document",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"data\": {\n    \"type\": \"shipment_documents\",\n    \"id\": \"{{shipment_document_id}}\",\n    \"attributes\": {\n      \"description\": \"Güncellenmiş sevkiyat belgesi\",\n      \"address\": \"Yeni teslimat adresi\"\n    }\n  }\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/shipment_documents/{{shipment_document_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"shipment_documents",
+										"{{shipment_document_id}}"
+									]
+								},
+								"description": "Sevkiyat belgesi bilgilerini günceller"
+							}
+						},
+						{
+							"name": "Delete Shipment Document",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/v4/{{company_id}}/shipment_documents/{{shipment_document_id}}",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"v4",
+										"{{company_id}}",
+										"shipment_documents",
+										"{{shipment_document_id}}"
+									]
+								},
+								"description": "Sevkiyat belgesi siler"
+							}
+						}
+					]
+				}
+			],
+			"description": "Stok yönetimi - Ürünler, Depolar, Stok Hareketleri"
+		},
+		{
+			"name": "👥 Contacts",
+			"item": [
+				{
+					"name": "Get Contacts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v4/{{company_id}}/contacts?filter[name]=&filter[email]=&filter[tax_number]=&filter[tax_office]=&filter[city]=&filter[account_type]=&sort=-balance&page[number]=1&page[size]=20&include=category,contact_portal,contact_people",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"{{company_id}}",
+								"contacts"
+							],
+							"query": [
+								{
+									"key": "filter[name]",
+									"value": "",
+									"description": "İsme göre filtrele"
+								},
+								{
+									"key": "filter[email]",
+									"value": "",
+									"description": "E-posta göre filtrele"
+								},
+								{
+									"key": "filter[tax_number]",
+									"value": "",
+									"description": "Vergi numarası"
+								},
+								{
+									"key": "filter[tax_office]",
+									"value": "",
+									"description": "Vergi dairesi"
+								},
+								{
+									"key": "filter[city]",
+									"value": "",
+									"description": "Şehir"
+								},
+								{
+									"key": "filter[account_type]",
+									"value": "",
+									"description": "customer, supplier"
+								},
+								{
+									"key": "sort",
+									"value": "-balance"
+								},
+								{
+									"key": "page[number]",
+									"value": "1"
+								},
+								{
+									"key": "page[size]",
+									"value": "20"
+								},
+								{
+									"key": "include",
+									"value": "category,contact_portal,contact_people"
+								}
+							]
+						},
+						"description": "Müşteri/Tedarikçi listesini getirir"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.data && response.data.length > 0) {",
+									"        pm.collectionVariables.set('contact_id', response.data[0].id);",
+									"        console.log('✅ Contact ID:', response.data[0].id);",
+									"    }",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Show Contact",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v4/{{company_id}}/contacts/{{contact_id}}?include=category,contact_portal,contact_people",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"{{company_id}}",
+								"contacts",
+								"{{contact_id}}"
+							],
+							"query": [
+								{
+									"key": "include",
+									"value": "category,contact_portal,contact_people"
+								}
+							]
+						},
+						"description": "Belirli bir kişiyi getirir"
+					}
+				},
+				{
+					"name": "Create Contact",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"data\": {\n    \"type\": \"contacts\",\n    \"attributes\": {\n      \"name\": \"Test Müşteri A.Ş.\",\n      \"email\": \"test@example.com\",\n      \"contact_type\": \"company\",\n      \"account_type\": \"customer\",\n      \"tax_office\": \"Kadıköy\",\n      \"tax_number\": \"1234567890\",\n      \"district\": \"Kadıköy\",\n      \"city\": \"İstanbul\",\n      \"country\": \"Türkiye\",\n      \"address\": \"Örnek Mahallesi, Örnek Sokak No:1\",\n      \"phone\": \"+90 555 123 45 67\",\n      \"fax\": \"+90 216 123 45 67\",\n      \"is_abroad\": false,\n      \"archived\": false\n    }\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v4/{{company_id}}/contacts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"{{company_id}}",
+								"contacts"
+							]
+						},
+						"description": "Yeni müşteri/tedarikçi oluşturur"
+					}
+				},
+				{
+					"name": "Edit Contact",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"data\": {\n    \"type\": \"contacts\",\n    \"id\": \"{{contact_id}}\",\n    \"attributes\": {\n      \"name\": \"Güncellenmiş Müşteri A.Ş.\",\n      \"email\": \"guncel@example.com\",\n      \"phone\": \"+90 555 987 65 43\"\n    }\n  }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/v4/{{company_id}}/contacts/{{contact_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"{{company_id}}",
+								"contacts",
+								"{{contact_id}}"
+							]
+						},
+						"description": "Müşteri/tedarikçi bilgilerini günceller"
+					}
+				},
+				{
+					"name": "Delete Contact",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v4/{{company_id}}/contacts/{{contact_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"{{company_id}}",
+								"contacts",
+								"{{contact_id}}"
+							]
+						},
+						"description": "Müşteri/tedarikçi siler"
+					}
+				},
+				{
+					"name": "Patch - Archive Contact",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v4/{{company_id}}/contacts/{{contact_id}}/archive",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"{{company_id}}",
+								"contacts",
+								"{{contact_id}}",
+								"archive"
+							]
+						},
+						"description": "Müşteri/tedarikçiyi arşivler"
+					}
+				},
+				{
+					"name": "Patch - Unarchive Contact",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/v4/{{company_id}}/contacts/{{contact_id}}/unarchive",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"v4",
+								"{{company_id}}",
+								"contacts",
+								"{{contact_id}}",
+								"unarchive"
+							]
+						},
+						"description": "Müşteri/tedarikçiyi arşivden çıkarır"
+					}
+				}
+			],
+			"description": "Müşteri/Tedarikçi işlemleri"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Tarih değişkenlerini otomatik ayarla",
+					"if (!pm.environment.get('current_date')) {",
+					"    const today = new Date();",
+					"    const current_date = today.toISOString().split('T')[0];",
+					"    const due_date = new Date(today);",
+					"    due_date.setDate(today.getDate() + 30);",
+					"    const due_date_str = due_date.toISOString().split('T')[0];",
+					"    const new_due_date = new Date(today);",
+					"    new_due_date.setDate(today.getDate() + 60);",
+					"    const new_due_date_str = new_due_date.toISOString().split('T')[0];",
+					"    ",
+					"    pm.environment.set('current_date', current_date);",
+					"    pm.environment.set('due_date', due_date_str);",
+					"    pm.environment.set('new_due_date', new_due_date_str);",
+					"}",
+					"",
+					"// Authorization header ekle (Collection Variables'dan)",
+					"if (pm.collectionVariables.get('access_token')) {",
+					"    pm.request.headers.add({",
+					"        key: 'Authorization',",
+					"        value: 'Bearer ' + pm.collectionVariables.get('access_token')",
+					"    });",
+					"}"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "https://api.parasut.com",
+			"type": "string"
+		}
+	]
+}
